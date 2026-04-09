@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Return Abuse Email Generator — Forter</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #e8392a;
+    --red-dark: #b82d1f;
+    --black: #0a0a0a;
+    --off-black: #1a1a1a;
+    --dark-surface: #111111;
+    --mid: #2a2a2a;
+    --border: #2e2e2e;
+    --border-light: #e8e8e4;
+    --muted: #888888;
+    --muted-light: #aaaaaa;
+    --bg: #f5f4f0;
+    --white: #ffffff;
+    --surface: #fafaf8;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--off-black);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--black);
+    z-index: 100;
+    padding: 0 48px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .nav-badge {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* LAYOUT */
+  .app {
+    padding-top: 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--black);
+    padding: 72px 48px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,57,42,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4vw, 52px);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 16px;
+    max-width: 600px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted-light);
+    font-weight: 300;
+    max-width: 480px;
+    line-height: 1.7;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    min-height: calc(100vh - 60px - 200px);
+    flex: 1;
+  }
+
+  /* LEFT PANEL — FORM */
+  .form-panel {
+    background: var(--white);
+    border-right: 1px solid var(--border-light);
+    padding: 48px 40px;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .form-panel::-webkit-scrollbar { width: 4px; }
+  .form-panel::-webkit-scrollbar-track { background: transparent; }
+  .form-panel::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+
+  .form-section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 28px;
+  }
+
+  .q-block { margin-bottom: 28px; }
+  .q-num {
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 500;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .q-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--off-black);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .custom-select {
+    position: relative;
+    width: 100%;
+  }
+  .custom-select::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--muted);
+    pointer-events: none;
+  }
+  select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 11px 36px 11px 14px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--off-black);
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  select:focus { border-color: var(--off-black); }
+  select:hover { border-color: #ccc; }
+
+  .pain-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pain-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--off-black);
+    background: var(--surface);
+    transition: all 0.15s;
+    line-height: 1.4;
+    user-select: none;
+  }
+  .pain-opt:hover { border-color: #bbb; }
+  .pain-opt.selected {
+    border-color: var(--red);
+    background: #fef9f8;
+    color: var(--red-dark);
+  }
+  .pain-checkbox {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    border: 1.5px solid var(--border-light);
+    border-radius: 3px;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .pain-opt.selected .pain-checkbox {
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .pain-opt.selected .pain-checkbox::after {
+    content: '';
+    width: 7px;
+    height: 4px;
+    border-left: 1.5px solid #fff;
+    border-bottom: 1.5px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+    display: block;
+  }
+
+  .form-divider {
+    height: 1px;
+    background: var(--border-light);
+    margin: 32px 0;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 14px 24px;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .generate-btn:hover { background: #333; }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn.loading {
+    background: #555;
+    cursor: not-allowed;
+  }
+
+  /* RIGHT PANEL — RESULTS */
+  .results-panel {
+    padding: 48px 48px;
+    background: var(--bg);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 400px;
+    text-align: center;
+    padding: 48px;
+  }
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--border-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 24px;
+  }
+  .empty-state h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--off-black);
+    margin-bottom: 8px;
+  }
+  .empty-state p {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  /* RESULTS */
+  .results-content { display: none; }
+  .results-content.visible { display: block; }
+
+  /* EXPOSURE CARD */
+  .exposure-card {
+    background: var(--black);
+    border-radius: 6px;
+    padding: 32px 40px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .exposure-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: -20px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(232,57,42,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .exposure-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+  .exp-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+  .exp-number {
+    font-family: var(--serif);
+    font-size: 52px;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .exp-range {
+    font-size: 12px;
+    color: #555;
+    font-weight: 300;
+  }
+  .exp-right { text-align: right; }
+  .risk-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 500;
+    border-radius: 3px;
+    margin-bottom: 12px;
+  }
+  .risk-low { background: #1a3d24; color: #7ec896; }
+  .risk-moderate { background: #3d2e00; color: #f0b930; }
+  .risk-high { background: #3d1208; color: #f0836a; }
+  .risk-critical { background: var(--red); color: var(--white); }
+  .exp-meta {
+    font-size: 12px;
+    color: #555;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+  .exp-meta span { display: block; }
+
+  /* EMAIL TABS */
+  .email-section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .email-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--white);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 11px 16px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-right: 1px solid var(--border-light);
+    position: relative;
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn:hover { background: var(--surface); color: var(--off-black); }
+  .tab-btn.active {
+    background: var(--black);
+    color: var(--white);
+  }
+  .tab-sub {
+    display: block;
+    font-size: 10px;
+    font-weight: 300;
+    opacity: 0.6;
+    margin-top: 2px;
+    letter-spacing: 0;
+  }
+
+  /* EMAIL CARD */
+  .email-panel { display: none; }
+  .email-panel.active { display: block; }
+
+  .email-card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .email-card-top {
+    background: var(--black);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .email-card-logo {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--white);
+    letter-spacing: 2px;
+  }
+  .email-card-timing {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .email-subject-row {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-light);
+    background: #fdfdfb;
+  }
+  .subject-eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .subject-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--off-black);
+    line-height: 1.4;
+  }
+
+  .email-body-wrap {
+    padding: 28px 24px 20px;
+  }
+  .email-body-text {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--off-black);
+    white-space: pre-wrap;
+    font-weight: 300;
+  }
+  .email-body-text .highlight {
+    color: var(--red);
+    font-weight: 500;
+  }
+
+  .email-card-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .copy-btn {
+    padding: 8px 20px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--border-light);
+    border-radius: 3px;
+    cursor: pointer;
+    background: var(--white);
+    color: var(--off-black);
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+  .copy-btn.copied { background: #1a3d24; color: #7ec896; border-color: #1a3d24; }
+  .copy-all-btn {
+    padding: 8px 20px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    background: var(--red);
+    color: var(--white);
+    transition: all 0.15s;
+  }
+  .copy-all-btn:hover { background: var(--red-dark); }
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* RESET */
+  .reset-row {
+    margin-top: 24px;
+    text-align: center;
+  }
+  .reset-btn {
+    background: none;
+    border: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 300;
+  }
+  .reset-btn:hover { color: var(--off-black); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--black);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* PROGRESS DOTS */
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 28px;
+    align-items: center;
+  }
+  .progress-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-light);
+    transition: background 0.2s;
+  }
+  .progress-dot.filled { background: var(--red); }
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 8px;
+    font-weight: 300;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .hero { padding: 48px 24px; }
+    .main { grid-template-columns: 1fr; }
+    .form-panel {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border-light);
+      padding: 32px 24px;
+    }
+    .results-panel { padding: 32px 24px; }
+    .exposure-grid { grid-template-columns: 1fr; }
+    .exp-right { text-align: left; }
+    .pain-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">Forter</span>
+  <span class="nav-badge">Email Generator — Internal Tool</span>
+</nav>
+
+<div class="app">
+  <div class="hero">
+    <div class="hero-eyebrow">Return Abuse Intelligence</div>
+    <h1 class="hero-title">Email Copy Generator</h1>
+    <p class="hero-sub">Enter a prospect's calculator data to generate a personalised 3-email nurture sequence, ready to copy into HubSpot.</p>
+  </div>
+
+  <div class="main">
+
+    <!-- LEFT: FORM -->
+    <div class="form-panel">
+      <div class="form-section-label">Prospect profile</div>
+
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-dot" id="dot0"></div>
+        <div class="progress-dot" id="dot1"></div>
+        <div class="progress-dot" id="dot2"></div>
+        <div class="progress-dot" id="dot3"></div>
+        <div class="progress-dot" id="dot4"></div>
+        <span class="progress-label" id="progressLabel">0 of 5 answered</span>
+      </div>
+
+      <div class="q-block">
+        <div class="q-num">Q1</div>
+        <div class="q-label">Annual online GMV</div>
+        <div class="custom-select">
+          <select id="gmv" onchange="updateProgress()">
+            <option value="">Select GMV band</option>
+            <option value="under25">Under €25M — Early growth</option>
+            <option value="25to100">€25M – €100M — Mid-market</option>
+            <option value="100to500">€100M – €500M — Large retailer</option>
+            <option value="500to2b">€500M – €2B — Enterprise</option>
+            <option value="over2b">Over €2B — Global enterprise</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-num">Q2</div>
+        <div class="q-label">Overall return rate</div>
+        <div class="custom-select">
+          <select id="returnRate" onchange="updateProgress()">
+            <option value="">Select return rate</option>
+            <option value="under5">Under 5% — BOPIS / services</option>
+            <option value="5to10">5–10% — Below average</option>
+            <option value="10to20">10–20% — General merchandise</option>
+            <option value="20to30">20–30% — Fashion & apparel</option>
+            <option value="over30">Over 30% — Luxury / electronics</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-num">Q3</div>
+        <div class="q-label">Primary product category</div>
+        <div class="custom-select">
+          <select id="category" onchange="updateProgress()">
+            <option value="">Select category</option>
+            <option value="fashion">Fashion & Apparel</option>
+            <option value="electronics">Consumer Electronics</option>
+            <option value="beauty">Beauty & Personal Care</option>
+            <option value="home">Home & Furniture</option>
+            <option value="sports">Sports & Outdoors</option>
+            <option value="multi">Multi-Category</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-num">Q4</div>
+        <div class="q-label">Current detection method</div>
+        <div class="custom-select">
+          <select id="detection" onchange="updateProgress()">
+            <option value="">Select detection method</option>
+            <option value="manual">Manual / Policy only</option>
+            <option value="rules">Rules-based automation</option>
+            <option value="aiml">AI / ML (partial)</option>
+            <option value="identity">Identity intelligence</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-num">Q5</div>
+        <div class="q-label">Return abuse pain points <span style="font-weight:300;color:#aaa;font-size:12px;">(select all that apply)</span></div>
+        <div class="pain-grid" id="painGrid">
+          <div class="pain-opt" data-value="inr" onclick="togglePain(this)">
+            <div class="pain-checkbox"></div>
+            <span>False INR Claims</span>
+          </div>
+          <div class="pain-opt" data-value="wardrobing" onclick="togglePain(this)">
+            <div class="pain-checkbox"></div>
+            <span>Wardrobing & Bracketing</span>
+          </div>
+          <div class="pain-opt" data-value="emptybox" onclick="togglePain(this)">
+            <div class="pain-checkbox"></div>
+            <span>Empty Box / AI Damage</span>
+          </div>
+          <div class="pain-opt" data-value="organised" onclick="togglePain(this)">
+            <div class="pain-checkbox"></div>
+            <span>Organised Fraud Rings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <button class="generate-btn" id="generateBtn" onclick="generateEmails()">
+        Generate email sequence
+      </button>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="results-panel">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M7 8h10M7 12h6"/>
+          </svg>
+        </div>
+        <h3>Your email sequence<br/>will appear here</h3>
+        <p>Fill in the prospect profile on the left to generate personalised copy for all three emails.</p>
+      </div>
+
+      <!-- Results -->
+      <div class="results-content" id="resultsContent">
+
+        <!-- Exposure card -->
+        <div class="exposure-card" id="exposureCard"></div>
+
+        <!-- Email sequence -->
+        <div class="email-section-label">Generated email sequence</div>
+
+        <div class="email-tabs">
+          <button class="tab-btn active" id="tab0" onclick="switchTab(0)">
+            Email 1
+            <span class="tab-sub">Send immediately</span>
+          </button>
+          <button class="tab-btn" id="tab1" onclick="switchTab(1)">
+            Email 2
+            <span class="tab-sub">Send on day 2</span>
+          </button>
+          <button class="tab-btn" id="tab2" onclick="switchTab(2)">
+            Email 3
+            <span class="tab-sub">Send on day 4</span>
+          </button>
+        </div>
+
+        <div id="emailPanels"></div>
+
+        <div class="reset-row">
+          <button class="reset-btn" onclick="resetForm()">← Start over with a new prospect</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
+
+<script>
+  // --- DATA HELPERS ---
+  const labels = {
+    gmv: { under25:'Under €25M', '25to100':'€25M–€100M', '100to500':'€100M–€500M', '500to2b':'€500M–€2B', over2b:'Over €2B' },
+    rr: { under5:'Under 5%', '5to10':'5–10%', '10to20':'10–20%', '20to30':'20–30%', over30:'Over 30%' },
+    cat: { fashion:'Fashion & Apparel', electronics:'Consumer Electronics', beauty:'Beauty & Personal Care', home:'Home & Furniture', sports:'Sports & Outdoors', multi:'Multi-Category' },
+    det: { manual:'Manual / Policy only', rules:'Rules-based automation', aiml:'AI / ML (partial)', identity:'Identity intelligence' }
+  };
+
+  function fmtM(n) {
+    const num = parseFloat(n);
+    if (num < 1) return '€' + (num * 1000).toFixed(0) + 'K';
+    return '€' + num.toFixed(1) + 'M';
+  }
+
+  function calcExposure(gmv, rr) {
+    const gmvMid = { under25:12.5, '25to100':62.5, '100to500':300, '500to2b':1250, over2b:3000 };
+    const rrMid = { under5:0.025, '5to10':0.075, '10to20':0.15, '20to30':0.25, over30:0.35 };
+    const abusePct = { under5:0.05, '5to10':0.07, '10to20':0.09, '20to30':0.12, over30:0.15 };
+    const base = gmvMid[gmv] * rrMid[rr] * abusePct[rr];
+    return { low: (base * 0.7).toFixed(1), mid: (base * 1.0).toFixed(1), high: (base * 1.4).toFixed(1) };
+  }
+
+  function calcRisk(gmv, rr, det) {
+    let s = 0;
+    if (['over2b','500to2b'].includes(gmv)) s += 2; else if (gmv === '100to500') s += 1;
+    if (rr === 'over30') s += 3; else if (rr === '20to30') s += 2; else if (rr === '10to20') s += 1;
+    if (det === 'manual') s += 3; else if (det === 'rules') s += 2; else if (det === 'aiml') s += 1;
+    if (s >= 6) return 'Critical';
+    if (s >= 4) return 'High';
+    if (s >= 2) return 'Moderate';
+    return 'Low';
+  }
+
+  // --- PROGRESS ---
+  function updateProgress() {
+    const fields = ['gmv','returnRate','category','detection'];
+    let count = fields.filter(f => document.getElementById(f).value).length;
+    const pains = getChecked();
+    if (pains.length > 0) count++;
+    for (let i = 0; i < 5; i++) {
+      document.getElementById('dot' + i).classList.toggle('filled', i < count);
+    }
+    document.getElementById('progressLabel').textContent = count + ' of 5 answered';
+  }
+
+  // --- PAIN POINTS ---
+  function togglePain(el) {
+    el.classList.toggle('selected');
+    updateProgress();
+  }
+
+  function getChecked() {
+    return Array.from(document.querySelectorAll('#painGrid .pain-opt.selected')).map(el => el.dataset.value);
+  }
+
+  // --- COPY LOGIC ---
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      showToast('Copied to clipboard');
+      setTimeout(() => { btn.textContent = 'Copy email'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // --- EMAIL CONTENT GENERATORS ---
+  function painNarrative(pains) {
+    const h = p => pains.includes(p);
+    if (!pains.length) return 'the abuse patterns at your scale';
+    if (h('wardrobing') && h('inr')) return "customers buying, wearing, and returning before the refund hits — and others claiming their parcel never arrived when it did. Two of the hardest patterns to catch with rules alone";
+    if (h('wardrobing') && h('organised')) return "customers exploiting your returns policy for personal gain, while coordinated rings cycle through accounts to abuse it at scale";
+    if (h('inr') && h('organised')) return "customers claiming parcels never arrived when they did — amplified by coordinated rings operating across multiple accounts";
+    if (h('wardrobing') && h('emptybox')) return "customers buying, wearing, and returning — alongside fabricated damage claims backed by AI-generated proof";
+    if (h('inr') && h('emptybox')) return "customers claiming parcels never arrived, and others fabricating damage or return conditions using AI-generated proof";
+    if (h('wardrobing')) return "customers buying, wearing, and returning before the refund hits";
+    if (h('inr')) return "customers claiming their parcel never arrived — when it did";
+    if (h('emptybox')) return "customers fabricating damage or return conditions using AI-generated proof";
+    if (h('organised')) return "coordinated rings cycling through accounts to exploit your policies at scale";
+    if (pains.length >= 3) return painNarrative([pains[0], pains[1]]) + ', among other abuse patterns';
+    return 'the abuse patterns you flagged';
+  }
+
+  function detGap(det) {
+    return {
+      manual: "manual reviews can't scale — abusers adapt faster than your team can catch up",
+      rules: "rules catch what they're written for — and abusers are already writing around them",
+      aiml: "partial ML scoring still leaves blind spots — without full identity context, the hardest patterns get missed",
+      identity: "even identity solutions vary significantly in depth. Forter's network covers 2 billion identities across up to 6,000 attributes per person — 3x the size of the nearest competitor, and 77-0 in head-to-head proof-of-value tests"
+    }[det];
+  }
+
+  function openLine(risk) {
+    return {
+      Critical: "That number is based on industry averages. Every day it goes unaddressed, the real figure climbs higher.",
+      High: "That number is based on industry averages. In our experience, the real figure is often higher — this needs attention.",
+      Moderate: "That number is based on industry averages. In our experience, the real figure is often higher — and worth understanding properly.",
+      Low: "That number is based on industry averages. It's worth understanding what's actually driving it before it grows."
+    }[risk];
+  }
+
+  function gmvScale(gmv) {
+    return { under25:'at your stage of growth', '25to100':'at your scale', '100to500':'at your GMV', '500to2b':'at enterprise scale', over2b:'at your volume' }[gmv];
+  }
+
+  function gmvInsight(gmv) {
+    return {
+      under25: "At your stage of growth, every percentage point of recovered revenue matters. This is the gap that identity intelligence closes — before it becomes structural.",
+      '25to100': "At your scale, closing this gap isn't just about stopping losses. It's about building the foundation that lets you offer competitive returns policies without fear.",
+      '100to500': "At your GMV, the numbers compound quickly. Merchants who've moved to identity-based decisions aren't just catching more abuse — they're doing it without touching the experience for good customers.",
+      '500to2b': "At enterprise scale, even fractional abuse penetration is a significant revenue event. The merchants who've closed this gap did it by knowing the person behind the return — not just the transaction.",
+      over2b: "At your volume, this isn't a rounding error — it's a business-critical revenue line. The merchants operating at your scale who've solved this didn't do it with tighter rules. They did it with identity intelligence."
+    }[gmv];
+  }
+
+  function rrConsequence(rr, mid) {
+    const m = fmtM(mid);
+    return {
+      under5: `${m} against a low return rate means abuse isn't spread thin — it's concentrated. At your GMV, even a small percentage of abusive returns compounds into a number that shows up on the P&L, whether it's labelled that way or not.`,
+      '5to10': `${m} across a 5–10% return rate means a small percentage of abusive returns is adding up faster than most teams realise. At your GMV, that's not a rounding error — it's a revenue line.`,
+      '10to20': `${m} across a 10–20% return rate means abuse is operating at volume inside your returns flow. At your GMV, it compounds into a number that shows up on the P&L — whether it's labelled that way or not.`,
+      '20to30': `${m} across a 20–30% return rate means abuse isn't a fringe problem. At your GMV, even marginal abuse penetration compounds into a P&L line — whether it's labelled that way or not.`,
+      over30: `${m} across a 30%+ return rate means your returns flow is one of the highest-risk revenue lines in your business. Abuse at that volume isn't occasional — it's operating at scale, every day.`
+    }[rr];
+  }
+
+  function caseStudy(cat, pains) {
+    if (cat === 'fashion') {
+      const abuse = pains.includes('wardrobing') ? 'wardrobing abuse' : pains.includes('inr') ? 'INR abuse' : 'return abuse';
+      return `→ How a leading Fashion & Apparel retailer eliminated ${abuse} by 95.5% — using identity, not rules`;
+    }
+    const lbl = pains.includes('wardrobing') && pains.includes('inr') ? 'wardrobing and false INR claims' :
+      pains.includes('wardrobing') ? 'wardrobing abuse' : pains.includes('inr') ? 'false INR claims' :
+      pains.includes('emptybox') ? 'fabricated damage and empty box fraud' :
+      pains.includes('organised') ? 'organised fraud rings' : 'policy abuse';
+    return `→ How merchants using identity intelligence have recovered millions in revenue previously lost to ${lbl}`;
+  }
+
+  function detBullet(det) {
+    return {
+      manual: '→ Why manual reviews leave revenue on the table — and what the detection gap costs at your scale',
+      rules: '→ Why rules-based automation leaves revenue on the table — and what the detection gap costs at your scale',
+      aiml: '→ Why partial ML scoring leaves revenue on the table — and what the identity gap costs at your scale',
+      identity: "→ Why not all identity networks are equal — and what separates Forter's 2B-identity dataset from the rest"
+    }[det];
+  }
+
+  function riskPs(risk, email) {
+    const ps = {
+      1: { Critical:"Risk level: Critical. Every day this goes unaddressed costs you. The audit is free — the status quo isn't.", High:"Risk level: High. This needs attention — and the audit costs nothing.", Moderate:"Risk level: Moderate. Worth a conversation before it climbs higher.", Low:"Risk level: Low. Worth understanding your baseline before it shifts." },
+      2: { Critical:"€85 billion was lost to return abuse last year. Businesses at Critical risk absorb a disproportionate share, and the gap widens every month without action.", High:"€85 billion was lost to return abuse last year. Businesses at High risk absorb a disproportionate share. The guide explains why.", Moderate:"€85 billion was lost to return abuse last year. Businesses at Moderate risk still absorb more than they realise. The guide explains why.", Low:"€85 billion was lost to return abuse last year. Understanding your share of it is the first step. The guide explains how." },
+      3: { Critical:"Every day without identity intelligence is a day abusers operate in your blind spot. At Critical risk, the status quo is the most expensive option on the table.", High:"Every day without identity intelligence is a day abusers operate in your blind spot. The audit costs nothing. The status quo does.", Moderate:"Every day without identity intelligence is a day abusers operate in your blind spot. The audit costs nothing. The status quo quietly does.", Low:"Every day without identity intelligence is a day abusers operate in your blind spot. The audit costs nothing." }
+    };
+    return ps[email][risk];
+  }
+
+  function painSubjectLine(pains) {
+    const h = p => pains.includes(p);
+    if (h('wardrobing') && h('inr')) return 'Wardrobing and false INR claims are';
+    if (h('wardrobing') && h('organised')) return 'Wardrobing and organised fraud rings are';
+    if (h('inr') && h('organised')) return 'False INR claims and organised fraud rings are';
+    if (h('wardrobing') && h('emptybox')) return 'Wardrobing and fabricated damage claims are';
+    if (h('inr') && h('emptybox')) return 'False INR claims and empty box fraud are';
+    if (h('wardrobing')) return 'Wardrobing is';
+    if (h('inr')) return 'False INR claims are';
+    if (h('emptybox')) return 'Fabricated damage and empty box fraud are';
+    if (h('organised')) return 'Organised fraud rings are';
+    return 'The abuse patterns you flagged are';
+  }
+
+  function detEnd(det) {
+    return {
+      manual: "manual reviews — because they don't look like fraud. They look like customers.",
+      rules: "rules-based automation — because the people doing it don't look like fraudsters. They look like customers.",
+      aiml: "partial ML scoring — because without full identity context, the patterns only become visible after the damage is done.",
+      identity: "even some identity solutions — because not all networks have the depth to catch slow-burn abuse patterns across time and accounts."
+    }[det];
+  }
+
+  // --- BUILD EMAILS ---
+  function buildEmail1(d) {
+    const { mid, risk, cat, det, pains, gmv } = d;
+    const catL = labels.cat[cat];
+    return {
+      subject: `Your return abuse number: ${fmtM(mid)}`,
+      timing: 'Send immediately',
+      body: `Hi,
+
+The calculator flagged your estimated return abuse exposure at ${fmtM(mid)} annually.
+
+${openLine(risk)} Because ${detGap(det)}.
+
+And in ${catL}, that abuse has a very specific shape: ${painNarrative(pains)}.
+
+It's not random. It's pattern-driven — and it's happening inside your returns flow right now.
+
+We'd like to show you what's actually going on.
+
+Our team offers a free 30-minute audit, personalised to your GMV and category. You'll walk away knowing:
+
+→ How accurate your ${fmtM(mid)} estimate really is
+→ Where the abuse patterns you flagged are hitting you hardest
+→ How merchants ${gmvScale(gmv)} have solved this — and what it recovered
+
+[Book your free audit →]
+
+No commitment. Just clarity.
+
+The Forter Team
+
+P.S. ${riskPs(risk, 1)}`
+    };
+  }
+
+  function buildEmail2(d) {
+    const { mid, risk, cat, det, pains } = d;
+    const catL = labels.cat[cat];
+    return {
+      subject: `How leading ${catL} merchants are solving what you just measured`,
+      timing: 'Send on day 2',
+      body: `Hi,
+
+You have a number: ${fmtM(mid)} in estimated annual exposure.
+
+The next question is — what do you do with it?
+
+We put together a guide for exactly that. Inside:
+
+${detBullet(det)}
+${caseStudy(cat, pains)}
+→ How Nordstrom saved €2.1M — by seeing who was behind the return, not just the transaction
+→ A 3-step framework to calculate your true total cost of abuse
+
+[Read the guide →]
+
+If it raises questions about your specific setup, our team offers a free 30-minute audit tailored to your ${catL} exposure and where you are today.
+
+[Book a free audit →]
+
+No commitment. Just clarity.
+
+The Forter Team
+
+P.S. ${riskPs(risk, 2)}`
+    };
+  }
+
+  function buildEmail3(d) {
+    const { mid, risk, cat, det, pains, gmv, rr } = d;
+    const catL = labels.cat[cat];
+    return {
+      subject: `${fmtM(mid)} doesn't pause while it waits`,
+      timing: 'Send on day 4',
+      body: `Hi,
+
+A quick bit of maths.
+
+${rrConsequence(rr, mid)}
+
+And in ${catL}, it compounds in a specific way. ${painSubjectLine(pains)} the hardest to catch with ${detEnd(det)}
+
+That's the gap identity intelligence closes.
+
+${gmvInsight(gmv)}
+
+The audit is 30 minutes. No deck. No obligation.
+
+One of our experts will:
+
+→ Pressure-test your ${fmtM(mid)} figure against your real data
+→ Show you exactly where the abuse patterns you flagged are entering your returns flow
+→ Walk you through what merchants ${gmvScale(gmv)} did to close it — and what it recovered
+
+[Book your free audit →]
+
+No commitment. Just clarity.
+
+The Forter Team
+
+P.S. ${riskPs(risk, 3)}`
+    };
+  }
+
+  // --- GENERATE ---
+  function generateEmails() {
+    const gmv = document.getElementById('gmv').value;
+    const rr = document.getElementById('returnRate').value;
+    const cat = document.getElementById('category').value;
+    const det = document.getElementById('detection').value;
+
+    if (!gmv || !rr || !cat || !det) {
+      showToast('Please answer questions 1–4 first');
+      return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    btn.textContent = 'Generating...';
+    btn.classList.add('loading');
+
+    setTimeout(() => {
+      const pains = getChecked();
+      const exp = calcExposure(gmv, rr);
+      const risk = calcRisk(gmv, rr, det);
+      const d = { mid: exp.mid, low: exp.low, high: exp.high, risk, gmv, rr, cat, det, pains };
+
+      const riskClass = { Critical:'risk-critical', High:'risk-high', Moderate:'risk-moderate', Low:'risk-low' }[risk];
+
+      document.getElementById('exposureCard').innerHTML = `
+        <div class="exposure-grid">
+          <div>
+            <div class="exp-label">Estimated annual exposure</div>
+            <div class="exp-number">${fmtM(exp.mid)}</div>
+            <div class="exp-range">Range: ${fmtM(exp.low)} – ${fmtM(exp.high)}</div>
+          </div>
+          <div class="exp-right">
+            <span class="risk-badge ${riskClass}">${risk} Risk</span>
+            <div class="exp-meta">
+              <span>${labels.cat[cat]}</span>
+              <span>${labels.rr[rr]} returns</span>
+              <span>${labels.det[det]}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const emails = [buildEmail1(d), buildEmail2(d), buildEmail3(d)];
+
+      document.getElementById('emailPanels').innerHTML = emails.map((e, i) => `
+        <div class="email-panel ${i===0?'active':''}" id="panel${i}">
+          <div class="email-card">
+            <div class="email-card-top">
+              <span class="email-card-logo">Forter</span>
+              <span class="email-card-timing">${e.timing}</span>
+            </div>
+            <div class="email-subject-row">
+              <div class="subject-eyebrow">Subject line</div>
+              <div class="subject-text">${e.subject}</div>
+            </div>
+            <div class="email-body-wrap">
+              <div class="email-body-text" id="body${i}">${e.body}</div>
+            </div>
+            <div class="email-card-footer">
+              <span class="char-count">${e.body.length} characters</span>
+              <div style="display:flex;gap:8px;">
+                <button class="copy-btn" onclick="copyEmail(${i})">Copy email</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('resultsContent').classList.add('visible');
+
+      btn.textContent = 'Regenerate sequence';
+      btn.classList.remove('loading');
+
+      document.querySelector('.results-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 600);
+  }
+
+  function switchTab(idx) {
+    [0,1,2].forEach(i => {
+      document.getElementById('tab' + i).classList.toggle('active', i === idx);
+      const p = document.getElementById('panel' + i);
+      if (p) p.classList.toggle('active', i === idx);
+    });
+  }
+
+  function copyEmail(idx) {
+    const panel = document.getElementById('panel' + idx);
+    const subject = panel.querySelector('.subject-text').textContent;
+    const body = panel.querySelector('.email-body-text').textContent;
+    const text = 'Subject: ' + subject + '\n\n' + body;
+    const btn = panel.querySelector('.copy-btn');
+    copyText(text, btn);
+  }
+
+  function resetForm() {
+    ['gmv','returnRate','category','detection'].forEach(id => document.getElementById(id).value = '');
+    document.querySelectorAll('.pain-opt').forEach(el => el.classList.remove('selected'));
+    document.getElementById('emptyState').style.display = 'flex';
+    document.getElementById('resultsContent').classList.remove('visible');
+    document.getElementById('generateBtn').textContent = 'Generate email sequence';
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
